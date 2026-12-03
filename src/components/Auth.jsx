@@ -8,22 +8,32 @@ export default function Auth() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
+  const [message, setMessage] = useState(null)   // for friendly info messages, like "check your email"
 
   // This function runs when the form is submitted.
   // e.preventDefault() stops the browser's default "reload page" behavior.
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError(null)
+    setMessage(null)          // clear any old message each time the form is submitted
     setLoading(true)
 
-    // Depending on the mode, call Supabase's signUp or signInWithPassword.
-    // Both return { data, error } — we don't need to manually redirect;
-    // our useAuth hook listens for this change and updates the app automatically.
-    const { error } = isSignUp
+    // We now read "data" as well as "error" from Supabase.
+    const { data, error } = isSignUp
       ? await supabase.auth.signUp({ email, password })
       : await supabase.auth.signInWithPassword({ email, password })
 
-    if (error) setError(error.message)
+    if (error) {
+      setError(error.message)
+    } else if (isSignUp && data.user?.identities?.length === 0) {
+      // Supabase hides "email already registered" for privacy, but an empty
+      // identities list gives it away, so we can tell the user.
+      setError('This email is already registered. Please log in instead.')
+    } else if (isSignUp && !data.session) {
+      // The account was created but there's no session yet, which means Supabase
+      // is waiting for the user to confirm their email.
+      setMessage('Account created! Check your email to confirm it, then log in.')
+    }
     setLoading(false)
   }
 
@@ -61,6 +71,7 @@ export default function Auth() {
           </div>
 
           {error && <p className="text-sm text-red-600">{error}</p>}
+          {message && <p className="text-sm text-green-600">{message}</p>}
 
           <button
             type="submit"
