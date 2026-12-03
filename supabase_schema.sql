@@ -3,7 +3,7 @@
 -- 1. Create the expenses table
 create table expenses (
   id uuid default gen_random_uuid() primary key,
-  user_id uuid references auth.users not null,
+  user_id uuid references auth.users on delete cascade not null,
   title text not null,
   amount numeric not null,
   category text not null,
