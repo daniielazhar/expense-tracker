@@ -1,0 +1,30 @@
+# Keeps the free Supabase project from pausing after a week of inactivity.
+# GitHub runs this on a schedule and sends one small request to your database API.
+
+name: Keep Supabase alive
+
+on:
+  schedule:
+    # Cron format: minute hour day-of-month month day-of-week.
+    # "0 3 */3 * *" = at 03:00 UTC, every 3 days (well inside Supabase's 7-day pause limit).
+    - cron: '0 3 */3 * *'
+  # This adds a "Run workflow" button in the Actions tab so you can test it by hand.
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest   # GitHub gives us a temporary Linux machine to run the steps
+    steps:
+      - name: Ping Supabase
+        # The values below come from GitHub "secrets" you create in the repo settings,
+        # so no keys are written in this file.
+        # --fail makes the job turn RED if the server answers with an error (wrong key, paused project...),
+        # so you will notice when something is wrong.
+        # Only the "apikey" header is sent. Newer Supabase keys (sb_publishable_...) are not JWTs,
+        # so they must not be sent in an "Authorization: Bearer" header.
+        # The request asks for one row id from "expenses". Row Level Security means it
+        # returns an empty list [] without a login, and that is fine: it still counts as activity.
+        run: |
+          curl --fail --silent --show-error \
+            "${{ secrets.SUPABASE_URL }}/rest/v1/expenses?select=id&limit=1" \
+            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}"
