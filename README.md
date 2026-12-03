@@ -2,6 +2,9 @@
 
 A full-stack expense tracker built with React, Supabase (auth + database), and Tailwind CSS.
 
+**Live demo:** https://expense-tracker-beta-silk-34.vercel.app/
+**Demo login:** demo@example.com / testing1234 (sample data only)
+
 ## Features
 - Email/password authentication
 - Add, edit, delete expenses
@@ -43,7 +46,10 @@ React (Vite) · Supabase · Tailwind CSS · Recharts · Vercel
 3. Add environment variables in Vercel project settings:
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_ANON_KEY`
-4. Deploy
+4. In Supabase, open Authentication > URL Configuration and set the Site URL to your
+   Vercel address, so confirmation and password-reset emails link to the live app
+   instead of localhost
+5. Deploy
 
 ## A technical decision worth mentioning
 
